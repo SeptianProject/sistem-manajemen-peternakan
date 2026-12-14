@@ -14,6 +14,12 @@
 </head>
 
 <body class="client-dashboard">
+    <script>
+        if (window.localStorage.getItem('livestock-sidebar-collapsed') === 'true') {
+            document.body.classList.add('sidebar-collapsed');
+        }
+    </script>
+
     @include('modules.dashboard.layouts.sidebar')
 
     <main class="dashboard-main">
@@ -23,6 +29,29 @@
             @yield('content')
         </div>
     </main>
+
+    <script>
+        const sidebarToggle = document.getElementById('dashboard-sidebar-toggle');
+        const syncSidebarToggle = (isCollapsed) => {
+            const label = isCollapsed ? 'Buka sidebar' : 'Ciutkan sidebar';
+
+            sidebarToggle.setAttribute('aria-expanded', String(!isCollapsed));
+            sidebarToggle.setAttribute('aria-label', label);
+            sidebarToggle.setAttribute('title', label);
+            sidebarToggle.querySelector('i').className = isCollapsed
+                ? 'bi bi-layout-sidebar'
+                : 'bi bi-layout-sidebar-inset';
+        };
+
+        syncSidebarToggle(document.body.classList.contains('sidebar-collapsed'));
+
+        sidebarToggle.addEventListener('click', () => {
+            const isCollapsed = document.body.classList.toggle('sidebar-collapsed');
+
+            window.localStorage.setItem('livestock-sidebar-collapsed', String(isCollapsed));
+            syncSidebarToggle(isCollapsed);
+        });
+    </script>
 </body>
 
 </html>

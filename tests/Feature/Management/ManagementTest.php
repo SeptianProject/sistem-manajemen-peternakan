@@ -36,6 +36,17 @@ it('scopes owner data to the authenticated client', function (): void {
         ->assertDontSee('Kandang Lain');
 });
 
+it('keeps the related sidebar link active on a management form', function (): void {
+    $client = Client::factory()->create();
+    $owner = User::factory()->owner()->create(['client_id' => $client->id]);
+
+    $this->actingAs($owner)
+        ->get(route('management.kandang.create'))
+        ->assertOk()
+        ->assertSee('class="dashboard-nav-link active"', false)
+        ->assertSee('aria-current="page"', false);
+});
+
 it('keeps reports read only', function (): void {
     $admin = User::factory()->superadmin()->create();
 
