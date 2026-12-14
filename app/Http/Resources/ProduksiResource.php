@@ -14,6 +14,16 @@ class ProduksiResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'client_id' => $this->client_id,
+            'ternak_id' => $this->ternak_id,
+            'jenis_produksi_id' => $this->jenis_produksi_id,
+            'kandang_id' => $this->kandang_id,
+            'tgl_produksi' => $this->tgl_produksi,
+            'jumlah' => $this->jumlah,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+        ];
     }
 }

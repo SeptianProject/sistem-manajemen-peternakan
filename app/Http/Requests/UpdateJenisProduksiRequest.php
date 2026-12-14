@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateJenisProduksiRequest extends FormRequest
 {
@@ -12,7 +13,7 @@ class UpdateJenisProduksiRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -23,7 +24,14 @@ class UpdateJenisProduksiRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'nama' => [
+                'sometimes',
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('jenis_produksi', 'nama')->ignore($this->route('jenisProduksi')->id),
+            ],
+            'satuan' => ['sometimes', 'required', 'string', 'max:20'],
         ];
     }
 }
