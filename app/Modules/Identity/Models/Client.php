@@ -1,8 +1,13 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Identity\Models;
 
-use Database\Factories\ClientFactory;
+use App\Modules\Identity\Factories\ClientFactory;
+use App\Modules\Livestock\Models\Kandang;
+use App\Modules\Livestock\Models\Ternak;
+use App\Modules\Operations\Models\HealthRecord;
+use App\Modules\Operations\Models\Petugas;
+use App\Modules\Operations\Models\ProductionRecord;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +18,11 @@ class Client extends Model
 {
     /** @use HasFactory<ClientFactory> */
     use HasFactory;
+
+    protected static function newFactory(): ClientFactory
+    {
+        return ClientFactory::new();
+    }
 
     /**
      * @return HasMany<User, $this>

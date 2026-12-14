@@ -3,11 +3,11 @@
 namespace App\Modules\Dashboard\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\HealthRecord;
-use App\Models\Kandang;
-use App\Models\Petugas;
-use App\Models\ProductionRecord;
-use App\Models\Ternak;
+use App\Modules\Livestock\Models\Kandang;
+use App\Modules\Livestock\Models\Ternak;
+use App\Modules\Operations\Models\HealthRecord;
+use App\Modules\Operations\Models\Petugas;
+use App\Modules\Operations\Models\ProductionRecord;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 

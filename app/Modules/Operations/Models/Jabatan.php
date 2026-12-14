@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Operations\Models;
 
-use Database\Factories\JabatanFactory;
+use App\Modules\Operations\Factories\JabatanFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +15,11 @@ class Jabatan extends Model
 
     /** @use HasFactory<JabatanFactory> */
     use HasFactory;
+
+    protected static function newFactory(): JabatanFactory
+    {
+        return JabatanFactory::new();
+    }
 
     public function petugas(): HasMany
     {

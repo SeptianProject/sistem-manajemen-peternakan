@@ -1,8 +1,8 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Modules\Livestock\Factories;
 
-use App\Models\Kandang;
+use App\Modules\Livestock\Models\Kandang;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class KandangFactory extends Factory
 {
+    protected $model = Kandang::class;
+
     /**
      * Define the model's default state.
      *

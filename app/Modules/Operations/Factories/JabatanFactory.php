@@ -1,8 +1,8 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Modules\Operations\Factories;
 
-use App\Models\Jabatan;
+use App\Modules\Operations\Models\Jabatan;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class JabatanFactory extends Factory
 {
+    protected $model = Jabatan::class;
+
     /**
      * Define the model's default state.
      *

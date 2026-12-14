@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Livestock\Models;
 
-use Database\Factories\KandangFactory;
+use App\Modules\Identity\Models\Client;
+use App\Modules\Livestock\Factories\KandangFactory;
+use App\Modules\Operations\Models\ProductionRecord;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +18,11 @@ class Kandang extends Model
 
     /** @use HasFactory<KandangFactory> */
     use HasFactory;
+
+    protected static function newFactory(): KandangFactory
+    {
+        return KandangFactory::new();
+    }
 
     public function client(): BelongsTo
     {

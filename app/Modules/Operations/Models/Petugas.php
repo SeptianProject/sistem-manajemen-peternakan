@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Models;
+namespace App\Modules\Operations\Models;
 
-use Database\Factories\PetugasFactory;
+use App\Modules\Identity\Models\Client;
+use App\Modules\Identity\Models\User;
+use App\Modules\Operations\Factories\PetugasFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +18,11 @@ class Petugas extends Model
 
     /** @use HasFactory<PetugasFactory> */
     use HasFactory;
+
+    protected static function newFactory(): PetugasFactory
+    {
+        return PetugasFactory::new();
+    }
 
     public function client(): BelongsTo
     {

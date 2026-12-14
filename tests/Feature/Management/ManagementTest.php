@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Client;
-use App\Models\Kandang;
-use App\Models\User;
+use App\Modules\Identity\Models\Client;
+use App\Modules\Identity\Models\User;
+use App\Modules\Livestock\Models\Kandang;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

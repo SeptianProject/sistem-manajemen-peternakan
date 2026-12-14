@@ -2,8 +2,8 @@
 
 namespace App\Modules\Auth\Actions;
 
-use App\Models\Client;
-use App\Models\User;
+use App\Modules\Identity\Models\Client;
+use App\Modules\Identity\Models\User;
 
 class RegisterUserAction
 {

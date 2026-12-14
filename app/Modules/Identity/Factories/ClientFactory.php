@@ -1,9 +1,9 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Modules\Identity\Factories;
 
-use App\Models\Client;
-use App\Models\User;
+use App\Modules\Identity\Models\Client;
+use App\Modules\Identity\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class ClientFactory extends Factory
 {
+    protected $model = Client::class;
+
     /**
      * Define the model's default state.
      *

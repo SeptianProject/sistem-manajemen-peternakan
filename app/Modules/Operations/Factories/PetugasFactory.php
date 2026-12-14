@@ -1,8 +1,8 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Modules\Operations\Factories;
 
-use App\Models\Petugas;
+use App\Modules\Operations\Models\Petugas;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class PetugasFactory extends Factory
 {
+    protected $model = Petugas::class;
+
     /**
      * Define the model's default state.
      *
