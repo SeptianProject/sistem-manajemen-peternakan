@@ -3,6 +3,7 @@
     $roleLabel = match ($user->role) {
         'admin' => 'Superadmin',
         'pemilik' => 'Pemilik Peternakan',
+        'pengepul' => 'Pengepul',
         default => 'Petugas Lapangan',
     };
 @endphp

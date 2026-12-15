@@ -44,6 +44,15 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function aggregator(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'client_id' => null,
+            'role' => 'pengepul',
+            'status' => 'aktif',
+        ]);
+    }
+
     public function superadmin(): static
     {
         return $this->state(fn (array $attributes): array => [

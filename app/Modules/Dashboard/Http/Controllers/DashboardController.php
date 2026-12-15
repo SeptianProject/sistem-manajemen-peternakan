@@ -3,6 +3,7 @@
 namespace App\Modules\Dashboard\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Commerce\Models\Order;
 use App\Modules\Livestock\Models\Kandang;
 use App\Modules\Livestock\Models\Ternak;
 use App\Modules\Operations\Models\HealthRecord;
@@ -16,6 +17,19 @@ class DashboardController extends Controller
     public function __invoke(): View
     {
         $user = auth()->user();
+
+        if ($user->role === 'pengepul') {
+            $orders = Order::query()
+                ->where('buyer_user_id', $user->id)
+                ->with('payment')
+                ->latest()
+                ->limit(5)
+                ->get();
+            $orderCount = Order::query()->where('buyer_user_id', $user->id)->count();
+
+            return view('modules.dashboard.pengepul.index', compact('orders', 'orderCount'));
+        }
+
         $isAdmin = $user->role === 'admin';
         $clientId = $user->client_id;
         $scopeToClient = static function (Builder $query) use ($clientId, $isAdmin): Builder {

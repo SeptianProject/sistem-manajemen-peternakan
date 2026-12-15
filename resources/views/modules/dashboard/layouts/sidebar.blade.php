@@ -25,6 +25,8 @@
                     ['label' => 'Ternak', 'icon' => 'bi-box-seam', 'route' => 'owner.ternak.index', 'resource' => 'ternak'],
                     ['label' => 'Kandang', 'icon' => 'bi-house-door', 'route' => 'owner.kandang.index', 'resource' => 'kandang'],
                     ['label' => 'Petugas', 'icon' => 'bi-people', 'route' => 'owner.petugas.index', 'resource' => 'petugas'],
+                    ['label' => 'Produk Dijual', 'icon' => 'bi-shop', 'route' => 'owner.store.products.index'],
+                    ['label' => 'Pesanan Penjualan', 'icon' => 'bi-receipt', 'route' => 'owner.store.orders.index'],
                 ],
             ],
             [
@@ -32,6 +34,16 @@
                 'items' => [
                     ['label' => 'Rekam Kesehatan', 'icon' => 'bi-heart-pulse', 'route' => 'owner.health-records.index', 'resource' => 'health-records'],
                     ['label' => 'Catatan Produksi', 'icon' => 'bi-droplet-half', 'route' => 'owner.production-records.index', 'resource' => 'production-records'],
+                ],
+            ],
+        ],
+        'pengepul' => [
+            [
+                'label' => 'MENU UTAMA',
+                'items' => [
+                    ['label' => 'Overview', 'icon' => 'bi-speedometer2', 'route' => 'dashboard'],
+                    ['label' => 'Etalase Produk', 'icon' => 'bi-shop', 'route' => 'store.index'],
+                    ['label' => 'Pesanan Saya', 'icon' => 'bi-receipt', 'route' => 'buyer.orders.index'],
                 ],
             ],
         ],
