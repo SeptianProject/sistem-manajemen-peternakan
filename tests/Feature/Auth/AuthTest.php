@@ -5,6 +5,15 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
+it('shows a link back to the landing page on authentication screens', function (): void {
+    foreach (['login', 'register', 'register.aggregator'] as $routeName) {
+        $this->get(route($routeName))
+            ->assertOk()
+            ->assertSee('href="'.route('landing').'"', false)
+            ->assertSee('Kembali ke beranda');
+    }
+});
+
 it('allows a visitor to register as an active owner', function (): void {
     $response = $this->post(route('register.store'), [
         'nama' => 'Pemilik Baru',

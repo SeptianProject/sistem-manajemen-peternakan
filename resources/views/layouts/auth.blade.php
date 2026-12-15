@@ -18,6 +18,11 @@
                         <span class="auth-brand-accent">Livestock</span><span>ID</span>
                     </div>
 
+                    <a class="auth-back-button" href="{{ route('landing') }}">
+                        <span aria-hidden="true">&larr;</span>
+                        Kembali ke beranda
+                    </a>
+
                     @yield('content')
                 </div>
 

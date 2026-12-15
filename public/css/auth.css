@@ -93,6 +93,35 @@ body.auth-page {
   color: var(--auth-primary);
 }
 
+.auth-form-section > .auth-back-button {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin: 0 0 20px;
+  padding: 8px 12px;
+  border: 1px solid var(--auth-border);
+  border-radius: 10px;
+  color: var(--auth-primary-dark);
+  background: var(--auth-surface);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.auth-back-button:hover {
+  border-color: var(--auth-primary);
+  color: var(--auth-primary-dark);
+  background: var(--auth-primary-soft);
+}
+
+.auth-back-button:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 4px rgba(150, 202, 80, 0.18);
+}
+
 .auth-title {
   margin-bottom: 10px;
   font-size: 30px;
