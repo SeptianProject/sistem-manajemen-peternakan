@@ -59,6 +59,10 @@
                                 </div>
                             </td>
                             <td class="management-actions-cell">
+                                <a href="{{ route('management.'.$resource.'.show', $item->id) }}" class="management-button management-button-edit" aria-label="Lihat detail {{ $label }} #{{ $item->id }}" title="Lihat detail">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                    <span>Detail</span>
+                                </a>
                                 <a href="{{ route('management.'.$resource.'.edit', $item->id) }}" class="management-button management-button-edit">
                                     <i class="bi bi-pencil" aria-hidden="true"></i>
                                     <span>Edit</span>

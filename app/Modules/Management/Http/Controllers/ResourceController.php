@@ -22,6 +22,66 @@ use Illuminate\Validation\Rule;
 
 class ResourceController extends Controller
 {
+    private const DETAIL_RELATIONS = [
+        'users' => ['client_id' => ['client', 'nama_peternakan']],
+        'ternak' => [
+            'client_id' => ['client', 'nama_peternakan'],
+            'jenis_ternak_id' => ['jenisTernak', 'nama'],
+            'kandang_id' => ['kandang', 'nama'],
+        ],
+        'kandang' => ['client_id' => ['client', 'nama_peternakan']],
+        'health-records' => [
+            'client_id' => ['client', 'nama_peternakan'],
+            'ternak_id' => ['ternak', 'kode'],
+            'petugas_id' => ['petugas.user', 'nama'],
+            'tindakan_id' => ['tindakan', 'nama'],
+        ],
+        'production-records' => [
+            'client_id' => ['client', 'nama_peternakan'],
+            'ternak_id' => ['ternak', 'kode'],
+            'jenis_produksi_id' => ['jenisProduksi', 'nama'],
+            'kandang_id' => ['kandang', 'nama'],
+        ],
+        'petugas' => [
+            'client_id' => ['client', 'nama_peternakan'],
+            'user_id' => ['user', 'nama'],
+            'jabatan_id' => ['jabatan', 'nama'],
+        ],
+    ];
+
+    private const FIELD_LABELS = [
+        'nama_peternakan' => 'Nama Peternakan',
+        'client_id' => 'Peternakan',
+        'no_telp' => 'Nomor Telepon',
+        'nama' => 'Nama',
+        'username' => 'Username',
+        'role' => 'Peran',
+        'kode' => 'Kode Ternak',
+        'jenis_ternak_id' => 'Jenis Ternak',
+        'kandang_id' => 'Kandang',
+        'jenis_kelamin' => 'Jenis Kelamin',
+        'tgl_lahir' => 'Tanggal Lahir',
+        'jenis_produksi_id' => 'Jenis Produksi',
+        'ternak_id' => 'Ternak',
+        'petugas_id' => 'Petugas',
+        'tindakan_id' => 'Tindakan',
+        'tgl_pemeriksaan' => 'Tanggal Pemeriksaan',
+        'berat_badan' => 'Berat Badan',
+        'suhu_badan' => 'Suhu Badan',
+        'diagnosa' => 'Diagnosa',
+        'tgl_produksi' => 'Tanggal Produksi',
+        'jumlah' => 'Jumlah',
+        'suhu_min' => 'Suhu Minimum',
+        'suhu_max' => 'Suhu Maksimum',
+        'satuan' => 'Satuan',
+        'kapasitas' => 'Kapasitas',
+        'lokasi' => 'Lokasi',
+        'alamat' => 'Alamat',
+        'status' => 'Status',
+        'user_id' => 'Nama Petugas',
+        'jabatan_id' => 'Jabatan',
+    ];
+
     public const CONFIG = [
         'clients' => [Client::class, 'Peternakan', ['nama_peternakan', 'alamat', 'no_telp', 'status'], ['nama_peternakan' => 'required|string|max:100', 'alamat' => 'required|string|max:255', 'no_telp' => 'required|string|max:20', 'status' => 'required|in:aktif,nonaktif']],
         'users' => [User::class, 'Pengguna', ['client_id', 'nama', 'no_telp', 'username', 'password', 'role', 'status'], ['client_id' => 'nullable|exists:clients,id', 'nama' => 'required|string|max:100', 'no_telp' => 'nullable|string|max:20', 'username' => 'required|string|max:30', 'password' => 'nullable|string|min:8', 'role' => 'required|in:admin,pemilik,petugas,pengepul', 'status' => 'required|in:aktif,nonaktif']],
@@ -53,6 +113,51 @@ class ResourceController extends Controller
         [$model, $label, $fields] = $this->config($resource);
 
         return view('modules.management.form', ['resource' => $resource, 'label' => $label, 'fields' => $fields, 'item' => null, ...$this->lookups($resource)]);
+    }
+
+    public function show(Request $request, int $id): View
+    {
+        $resource = $request->route('resource');
+        $this->authorize($resource);
+        [$model, $label, $fields] = $this->config($resource);
+        $relationMap = self::DETAIL_RELATIONS[$resource] ?? [];
+        $relations = array_unique(array_map(
+            static fn (array $relation): string => $relation[0],
+            array_values($relationMap),
+        ));
+        $item = $this->query($model)
+            ->with($relations)
+            ->findOrFail($id);
+        $details = [];
+
+        foreach ($fields as $field) {
+            if (in_array($field, ['password', 'remember_token'], true)) {
+                continue;
+            }
+
+            $relation = $relationMap[$field] ?? null;
+            $value = $relation === null
+                ? $item->getAttribute($field)
+                : data_get($item, $relation[0].'.'.$relation[1]);
+
+            $details[] = [
+                'label' => self::FIELD_LABELS[$field] ?? ucfirst(str_replace('_', ' ', $field)),
+                'value' => filled($value) ? (string) $value : '—',
+            ];
+        }
+
+        if (! in_array('client_id', $fields, true) && $item->getAttribute('client_id') !== null) {
+            $clientName = data_get($item, 'client.nama_peternakan');
+            $details[] = [
+                'label' => 'Peternakan',
+                'value' => filled($clientName) ? (string) $clientName : '—',
+            ];
+        }
+
+        $details[] = ['label' => 'Dibuat', 'value' => $item->created_at?->format('d/m/Y H:i') ?? '—'];
+        $details[] = ['label' => 'Terakhir Diperbarui', 'value' => $item->updated_at?->format('d/m/Y H:i') ?? '—'];
+
+        return view('modules.management.show', compact('details', 'item', 'label', 'resource'));
     }
 
     public function store(Request $request): RedirectResponse

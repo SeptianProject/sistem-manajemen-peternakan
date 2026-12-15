@@ -15,6 +15,7 @@ class ManagementServiceProvider extends ModuleServiceProvider
                 Route::get($resource, [ResourceController::class, 'index'])->name($resource.'.index')->defaults('resource', $resource);
                 Route::get($resource.'/create', [ResourceController::class, 'create'])->name($resource.'.create')->defaults('resource', $resource);
                 Route::post($resource, [ResourceController::class, 'store'])->name($resource.'.store')->defaults('resource', $resource);
+                Route::get($resource.'/{id}', [ResourceController::class, 'show'])->name($resource.'.show')->defaults('resource', $resource);
                 Route::get($resource.'/{id}/edit', [ResourceController::class, 'edit'])->name($resource.'.edit')->defaults('resource', $resource);
                 Route::put($resource.'/{id}', [ResourceController::class, 'update'])->name($resource.'.update')->defaults('resource', $resource);
                 Route::delete($resource.'/{id}', [ResourceController::class, 'destroy'])->name($resource.'.destroy')->defaults('resource', $resource);
