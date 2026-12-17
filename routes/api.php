@@ -16,28 +16,59 @@ use App\Http\Controllers\Api\v1\TindakanController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::get('/user', fn(Request $request) => $request->user())
+    ->middleware('auth:sanctum');
 
 Route::prefix('auth')->group(function () {
-    Route::post('/login', LoginController::class);
-    Route::post('/register', RegisterController::class);
-    Route::post('/logout', LogoutController::class);
+    Route::post('/login', LoginController::class)->middleware('throttle:5,1');
+    Route::post('/register', RegisterController::class)->middleware('throttle:10,1');
+    Route::post('/logout', LogoutController::class)->middleware('auth:sanctum');
 });
 
 Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
-    Route::apiResource('clients', ClientController::class);
-    Route::apiResource('jenis-ternak', JenisTernakController::class)
-        ->parameters(['jenis-ternak' => 'jenisTernak']);
-    Route::apiResource('produksi', ProduksiController::class);
-    Route::apiResource('jenis-produksi', JenisProduksiController::class)
-        ->parameters(['jenis-produksi' => 'jenisProduksi']);
-    Route::apiResource('kandang', KandangController::class);
-    Route::apiResource('ternak', TernakController::class);
-    Route::apiResource('jabatan', JabatanController::class);
-    Route::apiResource('petugas', PetugasController::class)
-        ->parameters(['petugas' => 'petugas']);
-    Route::apiResource('tindakan', TindakanController::class);
-    Route::apiResource('kesehatan', KesehatanController::class);
+    Route::middleware('role:admin')->group(function () {
+        Route::apiResource('clients', ClientController::class);
+
+        Route::apiResource('jenis-ternak', JenisTernakController::class)
+            ->only(['store', 'update', 'destroy'])
+            ->parameters(['jenis-ternak' => 'jenisTernak']);
+
+        Route::apiResource('jenis-produksi', JenisProduksiController::class)
+            ->only(['store', 'update', 'destroy'])
+            ->parameters(['jenis-produksi' => 'jenisProduksi']);
+
+        Route::apiResource('jabatan', JabatanController::class)
+            ->only(['store', 'update', 'destroy']);
+    });
+
+    Route::middleware('role:admin,pemilik,petugas')->group(function () {
+        Route::apiResource('jenis-ternak', JenisTernakController::class)
+            ->only(['index', 'show'])
+            ->parameters(['jenis-ternak' => 'jenisTernak']);
+
+        Route::apiResource('jenis-produksi', JenisProduksiController::class)
+            ->only(['index', 'show'])
+            ->parameters(['jenis-produksi' => 'jenisProduksi']);
+
+        Route::apiResource('jabatan', JabatanController::class)
+            ->only(['index', 'show']);
+    });
+
+    Route::middleware('role:pemilik,petugas')->group(function () {
+        Route::apiResource('kandang', KandangController::class)->only(['index', 'show']);
+    });
+
+    Route::middleware('role:pemilik')->group(function () {
+        Route::apiResource('kandang', KandangController::class)
+            ->only(['store', 'update', 'destroy']);
+    });
+
+    Route::middleware('role:pemilik,petugas')->group(function () {
+        Route::apiResource('produksi', ProduksiController::class);
+        Route::apiResource('ternak', TernakController::class);
+        Route::apiResource('petugas', PetugasController::class)
+            ->parameters(['petugas' => 'petugas']);
+        Route::apiResource('tindakan', TindakanController::class);
+        Route::apiResource('kesehatan', KesehatanController::class);
+    });
 });
