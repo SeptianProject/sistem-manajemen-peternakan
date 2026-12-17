@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreKesehatanRequest;
 use App\Http\Requests\UpdateKesehatanRequest;
 use App\Http\Resources\KesehatanResource;
-use App\Models\HealthRecord;
+use App\Modules\Operations\Models\HealthRecord;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

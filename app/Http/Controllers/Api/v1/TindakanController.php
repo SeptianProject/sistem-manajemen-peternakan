@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTindakanRequest;
 use App\Http\Requests\UpdateTindakanRequest;
 use App\Http\Resources\TindakanResource;
-use App\Models\Tindakan;
+use App\Modules\Operations\Models\Tindakan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;

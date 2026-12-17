@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\JenisProduksi;
-use App\Models\User;
+use App\Modules\Operations\Models\JenisProduksi;
+use App\Modules\Identity\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTernakRequest;
 use App\Http\Requests\UpdateTernakRequest;
 use App\Http\Resources\TernakResource;
-use App\Models\Ternak;
+use App\Modules\Livestock\Models\Ternak;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

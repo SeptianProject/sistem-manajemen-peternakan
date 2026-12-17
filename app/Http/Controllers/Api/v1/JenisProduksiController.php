@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreJenisProduksiRequest;
 use App\Http\Requests\UpdateJenisProduksiRequest;
 use App\Http\Resources\JenisProduksiResource;
-use App\Models\JenisProduksi;
+use App\Modules\Operations\Models\JenisProduksi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;

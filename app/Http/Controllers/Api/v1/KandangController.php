@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreKandangRequest;
 use App\Http\Requests\UpdateKandangRequest;
 use App\Http\Resources\KandangResource;
-use App\Models\Kandang;
+use App\Modules\Livestock\Models\Kandang;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

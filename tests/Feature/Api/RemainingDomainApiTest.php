@@ -1,13 +1,13 @@
 <?php
 
-use App\Models\Client;
-use App\Models\Jabatan;
-use App\Models\JenisTernak;
-use App\Models\Kandang;
-use App\Models\Petugas;
-use App\Models\Ternak;
-use App\Models\Tindakan;
-use App\Models\User;
+use App\Modules\Identity\Models\Client;
+use App\Modules\Operations\Models\Jabatan;
+use App\Modules\Livestock\Models\JenisTernak;
+use App\Modules\Livestock\Models\Kandang;
+use App\Modules\Operations\Models\Petugas;
+use App\Modules\Livestock\Models\Ternak;
+use App\Modules\Operations\Models\Tindakan;
+use App\Modules\Identity\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

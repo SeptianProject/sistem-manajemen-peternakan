@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreJenisTernakRequest;
 use App\Http\Requests\UpdateJenisTernakRequest;
 use App\Http\Resources\JenisTernakResource;
-use App\Models\JenisTernak;
+use App\Modules\Livestock\Models\JenisTernak;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
