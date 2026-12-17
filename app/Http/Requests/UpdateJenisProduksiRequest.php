@@ -8,17 +8,12 @@ use Illuminate\Validation\Rule;
 
 class UpdateJenisProduksiRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->role === 'admin';
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -29,7 +24,7 @@ class UpdateJenisProduksiRequest extends FormRequest
                 'required',
                 'string',
                 'max:50',
-                Rule::unique('jenis_produksi', 'nama')->ignore($this->route('jenisProduksi')->id),
+                Rule::unique('jenis_produksi', 'nama')->ignore($this->route('jenisProduksi')),
             ],
             'satuan' => ['sometimes', 'required', 'string', 'max:20'],
         ];

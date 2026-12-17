@@ -3,32 +3,29 @@
 namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Auth\Http\Requests\LoginRequest;
 use App\Modules\Identity\Models\User;
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
-    /**
-     * Handle the incoming request.
-     */
-    public function __invoke(Request $request)
+    public function __invoke(LoginRequest $request): JsonResponse
     {
-        $user = User::where('username', $request->username)
+        $credentials = $request->validated();
+
+        $user = User::where('username', $credentials['username'])
             ->where('status', 'aktif')
             ->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
-            return response()->json([
-                'message' => 'Invalid credentials',
-            ], 401);
+        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+            return response()->json(['message' => 'Kredensial tidak valid.'], 401);
         }
 
-        $token = $user->createToken('auth-token')->plainTextToken;
-
         return response()->json([
-            'access_token' => $token,
+            'access_token' => $user->createToken('auth-token')->plainTextToken,
             'token_type' => 'Bearer',
+            'user' => $user->only(['id', 'nama', 'username', 'role', 'client_id']),
         ]);
     }
 }

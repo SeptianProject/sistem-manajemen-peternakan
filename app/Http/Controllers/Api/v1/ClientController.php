@@ -8,16 +8,13 @@ use App\Http\Requests\UpdateClientRequest;
 use App\Http\Resources\ClientResource;
 use App\Modules\Identity\Models\Client;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
 class ClientController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(): AnonymousResourceCollection
     {
-        $this->ensureAdmin($request);
-
         return ClientResource::collection(Client::query()->latest()->paginate());
     }
 
@@ -30,10 +27,8 @@ class ClientController extends Controller
             ->setStatusCode(Response::HTTP_CREATED);
     }
 
-    public function show(Request $request, Client $client): ClientResource
+    public function show(Client $client): ClientResource
     {
-        $this->ensureAdmin($request);
-
         return new ClientResource($client);
     }
 
@@ -44,10 +39,9 @@ class ClientController extends Controller
         return new ClientResource($client->refresh());
     }
 
-    public function destroy(Request $request, Client $client): Response
+    public function destroy(Client $client): Response
     {
-        $this->ensureAdmin($request);
-
+        // Tambahkan relasi produk/order Commerce di sini jika sudah ada di model Client
         abort_if(
             $client->users()->exists()
                 || $client->kandang()->exists()
@@ -62,10 +56,5 @@ class ClientController extends Controller
         $client->delete();
 
         return response()->noContent();
-    }
-
-    private function ensureAdmin(Request $request): void
-    {
-        abort_unless($request->user()->role === 'admin', Response::HTTP_FORBIDDEN);
     }
 }
