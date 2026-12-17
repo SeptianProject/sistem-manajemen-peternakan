@@ -3,16 +3,35 @@
 @section('title', ($item ? 'Edit ' : 'Tambah ').$label)
 @section('eyebrow', 'Manajemen Data')
 @section('heading', ($item ? 'Edit ' : 'Tambah ').$label)
+@section('description', $item ? 'Perbarui informasi '.$label.' dengan teliti.' : 'Lengkapi informasi untuk menambahkan '.$label.' baru.')
 
 @section('content')
-    <section class="dashboard-panel">
+    <section class="dashboard-panel management-panel management-form-panel">
+        <header class="management-form-heading">
+            <span class="management-heading-icon" aria-hidden="true">
+                <i class="bi {{ $item ? 'bi-pencil-square' : 'bi-plus-lg' }}"></i>
+            </span>
+            <div>
+                <h2>{{ $item ? 'Perbarui '.$label : 'Data '.$label.' Baru' }}</h2>
+                <p>{{ $item ? 'Sesuaikan informasi di bawah, lalu simpan perubahan.' : 'Isi setiap informasi yang diperlukan untuk melanjutkan.' }}</p>
+            </div>
+        </header>
+
+        @if ($errors->any())
+            <div class="management-alert management-alert-error" role="alert">
+                <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                <span>Periksa kembali isian yang ditandai sebelum menyimpan.</span>
+            </div>
+        @endif
+
         <form method="post" action="{{ $item ? route('management.'.$resource.'.update', $item->id) : route('management.'.$resource.'.store') }}">
             @csrf
             @if ($item) @method('PUT') @endif
-            <div class="row g-3">
+            <div class="row g-4 management-form-fields">
                 @foreach ($fields as $field)
                     @php
                         $value = old($field, $item?->{$field});
+                        $fieldLabel = ucfirst(str_replace('_', ' ', $field));
                         $options = match ($field) {
                             'client_id' => $clients,
                             'ternak_id' => $ternak,
@@ -26,8 +45,8 @@
                             default => null,
                         };
                     @endphp
-                    <div class="col-md-6">
-                        <label class="form-label" for="{{ $field }}">{{ ucfirst(str_replace('_', ' ', $field)) }}</label>
+                    <div class="col-md-6 management-form-field">
+                        <label class="form-label" for="{{ $field }}">{{ $fieldLabel }}</label>
                         @if ($options)
                             <select class="form-select @error($field) is-invalid @enderror" id="{{ $field }}" name="{{ $field }}">
                                 <option value="">Pilih...</option>
@@ -46,13 +65,26 @@
                                 @endforeach
                             </select>
                         @else
-                            <input type="{{ str_contains($field, 'tgl_') ? 'date' : (in_array($field, ['jumlah','kapasitas','suhu_min','suhu_max','berat_badan','suhu_badan']) ? 'number' : 'text') }}" step="0.01" class="form-control @error($field) is-invalid @enderror" id="{{ $field }}" name="{{ $field }}" value="{{ $value }}">
+                            <input type="{{ str_contains($field, 'tgl_') ? 'date' : (in_array($field, ['jumlah','kapasitas','suhu_min','suhu_max','berat_badan','suhu_badan']) ? 'number' : 'text') }}" step="0.01" class="form-control @error($field) is-invalid @enderror" id="{{ $field }}" name="{{ $field }}" value="{{ $value }}" @if ($field === 'password') autocomplete="new-password" @endif>
+                        @endif
+                        @if ($field === 'password' && $item)
+                            <small class="management-field-hint">Kosongkan jika tidak ingin mengganti password.</small>
                         @endif
                         @error($field) <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                 @endforeach
             </div>
-            <div class="mt-4"><button class="btn btn-primary">Simpan</button> <a href="{{ route('management.'.$resource.'.index') }}" class="btn btn-light">Batal</a></div>
+
+            <footer class="management-form-actions">
+                <a href="{{ route('management.'.$resource.'.index') }}" class="management-button management-button-cancel">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Batal</span>
+                </a>
+                <button type="submit" class="management-button management-button-primary">
+                    <i class="bi bi-check2" aria-hidden="true"></i>
+                    <span>{{ $item ? 'Simpan Perubahan' : 'Simpan Data' }}</span>
+                </button>
+            </footer>
         </form>
     </section>
 @endsection

@@ -13,6 +13,10 @@ Route::middleware('web')->group(function (): void {
 
         Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
         Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
+        Route::get('/register/pengepul', [RegisteredUserController::class, 'createAggregator'])->name('register.aggregator');
+        Route::post('/register/pengepul', [RegisteredUserController::class, 'storeAggregator'])
+            ->middleware('throttle:10,1')
+            ->name('register.aggregator.store');
     });
 
     Route::middleware('auth')->group(function (): void {

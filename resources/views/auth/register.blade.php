@@ -59,6 +59,7 @@
 
     <p class="auth-divider">Sudah punya akun?</p>
     <p class="auth-footer"><a href="{{ route('login') }}" class="auth-link">Masuk di sini</a></p>
+    <p class="auth-footer">Ingin berbelanja sebagai pengepul? <a href="{{ route('register.aggregator') }}" class="auth-link">Buat akun pengepul</a></p>
     @endsection
 
     @push('scripts')

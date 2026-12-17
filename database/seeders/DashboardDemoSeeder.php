@@ -2,137 +2,176 @@
 
 namespace Database\Seeders;
 
-use App\Models\Client;
-use App\Models\HealthRecord;
-use App\Models\Jabatan;
-use App\Models\JenisProduksi;
-use App\Models\JenisTernak;
-use App\Models\Kandang;
-use App\Models\Petugas;
-use App\Models\ProductionRecord;
-use App\Models\Ternak;
-use App\Models\Tindakan;
-use App\Models\User;
+use App\Modules\Identity\Models\Client;
+use App\Modules\Identity\Models\User;
+use App\Modules\Livestock\Models\JenisTernak;
+use App\Modules\Livestock\Models\Kandang;
+use App\Modules\Livestock\Models\Ternak;
+use App\Modules\Operations\Models\HealthRecord;
+use App\Modules\Operations\Models\Jabatan;
+use App\Modules\Operations\Models\JenisProduksi;
+use App\Modules\Operations\Models\Petugas;
+use App\Modules\Operations\Models\ProductionRecord;
+use App\Modules\Operations\Models\Tindakan;
 use Illuminate\Database\Seeder;
 
 class DashboardDemoSeeder extends Seeder
 {
     public function run(): void
     {
-        $jenisTernak = collect([
+        $client = Client::query()
+            ->where('nama_peternakan', 'Peternakan Demo')
+            ->firstOrFail();
+
+        $speciesByName = [];
+        foreach ([
             ['nama' => 'Sapi Perah', 'suhu_min' => 37.5, 'suhu_max' => 39.5],
             ['nama' => 'Sapi Potong', 'suhu_min' => 37.5, 'suhu_max' => 39.5],
-            ['nama' => 'Kambing', 'suhu_min' => 38.5, 'suhu_max' => 40.5],
-        ])->map(fn (array $data): JenisTernak => JenisTernak::create($data));
+            ['nama' => 'Ayam Petelur', 'suhu_min' => 40.0, 'suhu_max' => 42.0],
+            ['nama' => 'Ayam Pedaging', 'suhu_min' => 40.0, 'suhu_max' => 42.0],
+        ] as $speciesData) {
+            $speciesByName[$speciesData['nama']] = JenisTernak::query()->updateOrCreate(
+                ['nama' => $speciesData['nama']],
+                [
+                    'suhu_min' => $speciesData['suhu_min'],
+                    'suhu_max' => $speciesData['suhu_max'],
+                ],
+            );
+        }
 
-        $jenisProduksi = collect([
+        $productionTypesByName = [];
+        foreach ([
             ['nama' => 'Susu', 'satuan' => 'Liter'],
             ['nama' => 'Telur', 'satuan' => 'Butir'],
-            ['nama' => 'Berat Panen', 'satuan' => 'Kg'],
-        ])->map(fn (array $data): JenisProduksi => JenisProduksi::create($data));
+            ['nama' => 'Daging', 'satuan' => 'Kg'],
+        ] as $productionTypeData) {
+            $productionTypesByName[$productionTypeData['nama']] = JenisProduksi::query()->updateOrCreate(
+                ['nama' => $productionTypeData['nama']],
+                ['satuan' => $productionTypeData['satuan']],
+            );
+        }
 
-        $tindakan = collect([
-            ['nama' => 'Pemeriksaan Rutin'],
-            ['nama' => 'Vaksinasi'],
-            ['nama' => 'Pemberian Vitamin'],
-        ])->map(fn (array $data): Tindakan => Tindakan::create($data));
+        $actionsByName = [];
+        foreach (['Pemeriksaan Rutin', 'Vaksinasi', 'Pemberian Vitamin'] as $actionName) {
+            $actionsByName[$actionName] = Tindakan::query()->firstOrCreate(['nama' => $actionName]);
+        }
 
-        $jabatan = collect([
-            ['nama' => 'Petugas Kandang'],
-            ['nama' => 'Petugas Kesehatan'],
-            ['nama' => 'Petugas Produksi'],
-        ])->map(fn (array $data): Jabatan => Jabatan::create($data));
+        $positionsByName = [];
+        foreach (['Petugas Kandang', 'Petugas Kesehatan', 'Petugas Produksi'] as $positionName) {
+            $positionsByName[$positionName] = Jabatan::query()->firstOrCreate(['nama' => $positionName]);
+        }
 
+        $barnsByName = [];
+        foreach ([
+            'Kandang Sapi Perah' => ['lokasi' => 'Blok A', 'kapasitas' => 20],
+            'Kandang Sapi Potong' => ['lokasi' => 'Blok B', 'kapasitas' => 20],
+            'Kandang Ayam Petelur' => ['lokasi' => 'Blok C', 'kapasitas' => 100],
+            'Kandang Ayam Pedaging' => ['lokasi' => 'Blok D', 'kapasitas' => 100],
+        ] as $barnName => $barnData) {
+            $barnsByName[$barnName] = Kandang::query()->updateOrCreate(
+                ['client_id' => $client->id, 'nama' => $barnName],
+                [
+                    'lokasi' => $barnData['lokasi'],
+                    'kapasitas' => $barnData['kapasitas'],
+                    'status' => 'aktif',
+                ],
+            );
+        }
+
+        $staffUser = User::query()->where('username', 'petugasdemo')->firstOrFail();
+        $staff = Petugas::query()->updateOrCreate(
+            ['user_id' => $staffUser->id],
+            [
+                'client_id' => $client->id,
+                'jabatan_id' => $positionsByName['Petugas Kesehatan']->id,
+            ],
+        );
+
+        $today = today()->toDateString();
         foreach ([
             [
-                'nama_peternakan' => 'Peternakan Sinar Makmur',
-                'alamat' => 'Jl. Raya Banyuwangi No. 12',
-                'no_telp' => '081234567891',
+                'kode' => 'DEMO-SP-001',
+                'species' => 'Sapi Perah',
+                'barn' => 'Kandang Sapi Perah',
+                'sex' => 'betina',
+                'age_years' => 3,
+                'production' => 'Susu',
+                'quantity' => 18.5,
+                'weight' => 420,
+                'temperature' => 38.2,
             ],
             [
-                'nama_peternakan' => 'Peternakan Sejahtera Bersama',
-                'alamat' => 'Jl. Gunung Ijen No. 8',
-                'no_telp' => '081234567892',
+                'kode' => 'DEMO-SO-001',
+                'species' => 'Sapi Potong',
+                'barn' => 'Kandang Sapi Potong',
+                'sex' => 'jantan',
+                'age_years' => 2,
+                'production' => 'Daging',
+                'quantity' => 25,
+                'weight' => 510,
+                'temperature' => 38.4,
             ],
-        ] as $clientData) {
-            $client = Client::create($clientData + ['status' => 'aktif']);
-
-            User::create([
-                'client_id' => $client->id,
-                'nama' => 'Pemilik '.$client->nama_peternakan,
-                'no_telp' => $client->no_telp,
-                'username' => 'pemilik'.$client->id,
-                'password' => 'password',
-                'role' => 'pemilik',
-                'status' => 'aktif',
-            ]);
-
-            $kandangs = collect([
-                ['nama' => 'Kandang Utama', 'lokasi' => 'Blok A', 'kapasitas' => 20],
-                ['nama' => 'Kandang Produksi', 'lokasi' => 'Blok B', 'kapasitas' => 15],
-            ])->map(fn (array $data): Kandang => Kandang::create($data + [
-                'client_id' => $client->id,
-                'status' => 'aktif',
-            ]));
-
-            $officers = collect([
-                ['nama' => 'Andi Saputra', 'jabatan' => $jabatan->get(0)],
-                ['nama' => 'Budi Santoso', 'jabatan' => $jabatan->get(1)],
-                ['nama' => 'Citra Lestari', 'jabatan' => $jabatan->get(2)],
-            ])->map(function (array $data, int $index) use ($client): Petugas {
-                $user = User::create([
-                    'client_id' => $client->id,
-                    'nama' => $data['nama'],
-                    'no_telp' => fake()->numerify('08##########'),
-                    'username' => 'petugas'.$client->id.($index + 1),
-                    'password' => 'password',
-                    'role' => 'petugas',
+            [
+                'kode' => 'DEMO-AP-001',
+                'species' => 'Ayam Petelur',
+                'barn' => 'Kandang Ayam Petelur',
+                'sex' => 'betina',
+                'age_years' => 1,
+                'production' => 'Telur',
+                'quantity' => 24,
+                'weight' => 2.1,
+                'temperature' => 41.0,
+            ],
+            [
+                'kode' => 'DEMO-AB-001',
+                'species' => 'Ayam Pedaging',
+                'barn' => 'Kandang Ayam Pedaging',
+                'sex' => 'jantan',
+                'age_years' => 1,
+                'production' => 'Daging',
+                'quantity' => 12,
+                'weight' => 2.5,
+                'temperature' => 41.2,
+            ],
+        ] as $animalData) {
+            $animal = Ternak::query()->updateOrCreate(
+                ['client_id' => $client->id, 'kode' => $animalData['kode']],
+                [
+                    'jenis_ternak_id' => $speciesByName[$animalData['species']]->id,
+                    'kandang_id' => $barnsByName[$animalData['barn']]->id,
+                    'jenis_kelamin' => $animalData['sex'],
+                    'tgl_lahir' => today()->subYears($animalData['age_years'])->toDateString(),
                     'status' => 'aktif',
-                ]);
+                ],
+            );
 
-                return Petugas::create([
-                    'client_id' => $client->id,
-                    'user_id' => $user->id,
-                    'jabatan_id' => $data['jabatan']->id,
-                ]);
-            });
-
-            $ternak = collect([
-                ['kode' => '001', 'jenis' => $jenisTernak->get(0), 'kandang' => $kandangs->get(0), 'kelamin' => 'betina', 'lahir' => '2023-02-14'],
-                ['kode' => '002', 'jenis' => $jenisTernak->get(0), 'kandang' => $kandangs->get(0), 'kelamin' => 'betina', 'lahir' => '2023-06-20'],
-                ['kode' => '003', 'jenis' => $jenisTernak->get(1), 'kandang' => $kandangs->get(1), 'kelamin' => 'jantan', 'lahir' => '2022-11-05'],
-                ['kode' => '004', 'jenis' => $jenisTernak->get(2), 'kandang' => $kandangs->get(1), 'kelamin' => 'betina', 'lahir' => '2024-01-18'],
-            ])->map(fn (array $data): Ternak => Ternak::create([
-                'client_id' => $client->id,
-                'kode' => 'CL'.$client->id.'-'.$data['kode'],
-                'jenis_ternak_id' => $data['jenis']->id,
-                'kandang_id' => $data['kandang']->id,
-                'jenis_kelamin' => $data['kelamin'],
-                'tgl_lahir' => $data['lahir'],
-                'status' => 'aktif',
-            ]));
-
-            foreach ($ternak as $index => $animal) {
-                HealthRecord::create([
+            HealthRecord::query()->updateOrCreate(
+                [
                     'client_id' => $client->id,
                     'ternak_id' => $animal->id,
-                    'petugas_id' => $officers->get($index % $officers->count())->id,
-                    'tindakan_id' => $tindakan->get($index % $tindakan->count())->id,
-                    'tgl_pemeriksaan' => now()->subDays($index + 1)->toDateString(),
-                    'berat_badan' => 280 + ($index * 35),
-                    'suhu_badan' => 38.2 + ($index * 0.1),
-                    'diagnosa' => 'Kondisi sehat dan perlu pemantauan rutin.',
-                ]);
+                    'tgl_pemeriksaan' => $today,
+                ],
+                [
+                    'petugas_id' => $staff->id,
+                    'tindakan_id' => $actionsByName['Pemeriksaan Rutin']->id,
+                    'berat_badan' => $animalData['weight'],
+                    'suhu_badan' => $animalData['temperature'],
+                    'diagnosa' => 'Kondisi sehat dan pemantauan rutin.',
+                ],
+            );
 
-                ProductionRecord::create([
+            ProductionRecord::query()->updateOrCreate(
+                [
                     'client_id' => $client->id,
                     'ternak_id' => $animal->id,
-                    'jenis_produksi_id' => $jenisProduksi->get($index % $jenisProduksi->count())->id,
+                    'tgl_produksi' => $today,
+                ],
+                [
+                    'jenis_produksi_id' => $productionTypesByName[$animalData['production']]->id,
                     'kandang_id' => $animal->kandang_id,
-                    'tgl_produksi' => now()->subDays($index)->toDateString(),
-                    'jumlah' => 12 + ($index * 2.5),
-                ]);
-            }
+                    'jumlah' => $animalData['quantity'],
+                ],
+            );
         }
     }
 }

@@ -3,12 +3,13 @@
     $roleLabel = match ($user->role) {
         'admin' => 'Superadmin',
         'pemilik' => 'Pemilik Peternakan',
+        'pengepul' => 'Pengepul',
         default => 'Petugas Lapangan',
     };
 @endphp
 
 <header class="dashboard-header">
-    <p class="dashboard-header-title">Overview</p>
+    <p class="dashboard-header-title">{{ strip_tags(trim($__env->yieldContent('heading', 'Overview'))) }}</p>
 
     <div class="dashboard-header-actions">
         <span class="dashboard-notification" aria-hidden="true">

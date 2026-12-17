@@ -34,6 +34,9 @@
         </li>
       </ul>
       <div class="d-flex gap-2 mt-3 mt-lg-0">
+        <a href="{{ route('store.index') }}" class="btn ls-btn-outline">
+          <i class="bi bi-shop me-1"></i>Etalase Produk
+        </a>
         <a href="{{ route('login') }}" class="btn ls-btn-outline">
           <i class="bi bi-grid me-1"></i>Login Dashboard
         </a>
