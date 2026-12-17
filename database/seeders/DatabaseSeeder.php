@@ -34,7 +34,11 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($accounts as $account) {
-            $password = $isProduction ? bin2hex(random_bytes(24)) : 'password';
+            $configuredPassword = config('app.demo_password');
+            $hasCustomPassword = is_string($configuredPassword) && $configuredPassword !== '';
+            $password = $isProduction
+                ? ($hasCustomPassword ? $configuredPassword : bin2hex(random_bytes(24)))
+                : 'password';
 
             $user = User::query()->firstOrNew(['username' => $account['username']]);
             $user->forceFill(Arr::except($account, 'username'));
@@ -48,7 +52,8 @@ class DatabaseSeeder extends Seeder
             $user->save();
 
             if ($user->wasRecentlyCreated && $this->command !== null && ! app()->environment('testing')) {
-                $this->command->info("Demo account: {$account['username']} / {$password}");
+                $label = ($isProduction && $hasCustomPassword) ? '(dari DEMO_USER_PASSWORD)' : $password;
+                $this->command->info("Demo account: {$account['username']} / {$label}");
             }
         }
 
